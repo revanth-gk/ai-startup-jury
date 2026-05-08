@@ -23,7 +23,7 @@ Startup Jury AI simulates a boardroom of specialized venture capital personas to
 
 - **Framework**: Next.js 15 (App Router)
 - **Styling**: Tailwind CSS
-- **Orchestration**: Custom SCMAS Engine (Gemini 2.0 Flash)
+- **Orchestration**: Custom SCMAS Engine (Gemini 2.0 Flash via OpenRouter)
 - **Visuals**: Framer Motion & Lucide Icons
 
 ## Getting Started
@@ -31,7 +31,7 @@ Startup Jury AI simulates a boardroom of specialized venture capital personas to
 ### Prerequisites
 
 - Node.js 18.x or later
-- Google Gemini API Key
+- OpenRouter API Key
 
 ### Installation
 
@@ -49,7 +49,7 @@ Startup Jury AI simulates a boardroom of specialized venture capital personas to
 3. Set up environment variables:
    Create a `.env.local` file in the root directory:
    ```env
-   GOOGLE_GENERATIVE_AI_API_KEY=your_api_key_here
+   OPENROUTER_API_KEY=your_api_key_here
    ```
 
 4. Run the development server:

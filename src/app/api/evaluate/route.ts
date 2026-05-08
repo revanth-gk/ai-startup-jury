@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
 import { generateObject } from "ai";
-import { google } from "@ai-sdk/google";
+import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
 import { StartupIdea, EvaluationMode } from "@/types";
 import crypto from "crypto";
 
 // ─── Token-budget accounting ──────────────────────────────────────────────────
-// Gemini 2.0 Flash free tier: 15 RPM, 1M TPM, 1500 RPD
-// This file is the single choke-point for all LLM spend.
+// ─── OpenRouter Configuration ───────────────────────────────────────────────
+const openrouter = createOpenAI({
+  baseURL: "https://openrouter.ai/api/v1",
+  apiKey: process.env.OPENROUTER_API_KEY,
+  headers: {
+    "HTTP-Referer": "https://startup-jury.ai", // Optional, for OpenRouter rankings
+    "X-Title": "Startup Jury AI",
+  },
+});
+
+// Gemini 2.0 Flash via OpenRouter: google/gemini-2.0-flash-001
 // Strategy:
 //   1. In-memory response cache keyed on stable hash of (idea + mode)
 //   2. Compressed ~350-token system prompt (was ~600 tokens)
@@ -153,8 +162,8 @@ export async function POST(req: Request) {
     // ── 1. Demo mode — zero API calls ────────────────────────────────────────
     const isDemoMode =
       process.env.DEMO_MODE === "true" ||
-      !process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
-      process.env.GOOGLE_GENERATIVE_AI_API_KEY === "YOUR_GEMINI_API_KEY_HERE";
+      !process.env.OPENROUTER_API_KEY ||
+      process.env.OPENROUTER_API_KEY === "YOUR_OPENROUTER_API_KEY_HERE";
 
     if (isDemoMode) {
       const demoScores = computeScores(idea, DEMO_RESULT.finalVerdict, mode);
@@ -184,7 +193,7 @@ Market: ${idea.market}
 Business Model: ${idea.businessModel}`;
 
     const { object } = await generateObject({
-      model: google("gemini-2.0-flash-001"),
+      model: openrouter("google/gemini-2.0-flash-001"),
       schema: EvaluationSchema,
       system: SYSTEM_PROMPT,
       prompt,
